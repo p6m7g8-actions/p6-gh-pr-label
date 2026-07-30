@@ -15,27 +15,36 @@ runs:
   using: "composite"
   steps:
     - name: Label core contributions
-      if: github.event.pull_request.user.login == inputs.owner && !contains(join(github.event.pull_request.labels.*.name, ','), 'contribution/core')
+      if: github.event.pull_request.user.login == inputs.owner
       uses: actions/github-script@v8.0.0
       with:
         github-token: ${{ inputs.gh_token }}
         script: |
-          await github.rest.issues.addLabels({
+          const wanted = ['contribution/core', 'auto-merge']
+
+          const target = {
             owner: context.repo.owner,
             repo: context.repo.repo,
-            issue_number: context.issue.number,
-            labels: ['contribution/core']
+            issue_number: context.issue.number
+          }
+
+          // Read the live label set. github.event.pull_request.labels is a
+          // snapshot taken before this step ran, so it cannot be trusted to
+          // reflect labels added earlier in this same job.
+          const current = await github.paginate(github.rest.issues.listLabelsOnIssue, {
+            ...target,
+            per_page: 100
           })
 
-    - name: Label auto-merge for core
-      if: contains(join(github.event.pull_request.labels.*.name, ','), 'contribution/core') && !contains(join(github.event.pull_request.labels.*.name, ','), 'auto-merge')
-      uses: actions/github-script@v8.0.0
-      with:
-        github-token: ${{ inputs.gh_token }}
-        script: |
-          await github.rest.issues.addLabels({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            issue_number: context.issue.number,
-            labels: ['auto-merge']
-          })
+          const present = new Set(current.map((label) => label.name))
+          const missing = wanted.filter((name) => !present.has(name))
+
+          if (missing.length === 0) {
+            core.info(`Already labeled, nothing to do: ${wanted.join(', ')}`)
+            return
+          }
+
+          // One call, so both labels land in the same run.
+          await github.rest.issues.addLabels({ ...target, labels: missing })
+
+          core.info(`Added: ${missing.join(', ')}`)
