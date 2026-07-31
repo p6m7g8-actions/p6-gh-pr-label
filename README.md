@@ -8,7 +8,7 @@
 
 ```yaml
       - name: Label PRs
-        uses: p6m7g8-actions/p6-gh-pr-labeler@main
+        uses: p6m7g8-actions/p6-gh-pr-label@main
         with:
           gh_token: ${{ secrets.GITHUB_TOKEN }}
 ```
