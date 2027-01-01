@@ -1,6 +1,6 @@
-# p6m7g8-actions/p6-gh-pr-labeler
+# p6m7g8-actions/p6-gh-pr-label
 
-- [p6m7g8-actions/p6-gh-pr-labeler](#p6m7g8-actionsp6-gh-pr-labeler)
+- [p6m7g8-actions/p6-gh-pr-label](#p6m7g8-actionsp6-gh-pr-label)
   - [Usage](#usage)
   - [Behavior](#behavior)
 
