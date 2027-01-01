@@ -13,6 +13,10 @@
           gh_token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
+The `gh_token` input is optional. Repositories without the org PAT (for example user owned
+`pgollucci/*` repos, which receive no org secrets) pass an empty value and the action falls back to
+`github.token`. That token can add labels when the calling job grants `pull-requests: write`.
+
 ## Behavior
 
 When the pull request author matches the `owner` input, the action adds both `contribution/core` and
